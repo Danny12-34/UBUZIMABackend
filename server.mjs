@@ -11,7 +11,7 @@ const uid = (i) => "00000000-0000-4000-8000-00000000000" + i;
 const roles = ["family", "coordinator", "clinician", "admin"];
 const query = async (sql, args = []) => (await db.query(sql, args)).rows;
 if (demo) {
-  if (env.NODE_ENV === "production" || env.DATABASE_URL)
+  if (env.VERCEL || env.NODE_ENV === "production" || env.DATABASE_URL)
     throw Error("Disable demo first");
   const { PGlite } = await import("@electric-sql/pglite");
   db = new PGlite(env.TEST_DB ? "memory://" : "../.demo");
@@ -227,7 +227,10 @@ app.use((err, req, res, next) => {
           : "Check your details and choose a future hour. If this persists, contact support.",
     });
 });
-app.use(express.static("../dist"));
-app.listen(env.PORT || 3000, "127.0.0.1", () =>
-  console.log("UbuzimaCare http://127.0.0.1:" + (env.PORT || 3000)),
-);
+if (!env.VERCEL) {
+  app.use(express.static("../dist"));
+  app.listen(env.PORT || 3000, "127.0.0.1", () =>
+    console.log("UbuzimaCare http://127.0.0.1:" + (env.PORT || 3000)),
+  );
+}
+export default app;
